@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球发展轨迹</title>
+  <script src="https://cdn.jsdelivr.net/npm/vega@5.30.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@5.21.0"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6.29.0"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}body{font-family:"Inter","Microsoft YaHei",Arial,sans-serif;background:#f3f5f7;height:100vh;overflow:hidden}
+    .app{display:grid;grid-template-rows:auto auto 1fr;height:100vh}.head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#fff;border-bottom:1px solid #e5e7eb}
+    .title{color:#1a73e8;font-weight:700;font-size:20px}.btn{border:1px solid #cbd5e1;background:#fff;color:#1e3a8a;border-radius:6px;padding:6px 10px;font-size:12px;cursor:pointer}.btn.active{background:#1a73e8;border-color:#1a73e8;color:#fff}
+    .desc{padding:8px 12px;background:#f8fafc;border-bottom:1px solid #e5e7eb;font-size:12px}.layout{display:grid;grid-template-columns:70% 30%;gap:12px;padding:12px;min-height:0}
+    .left,.panel,.trend{background:#fff;border:1px solid #e5e7eb;border-radius:8px}.left{display:grid;grid-template-rows:auto auto auto 1fr;min-height:0;position:relative}
+    .year{padding:8px;text-align:center;color:#1a73e8;font-size:18px;font-weight:700;border-bottom:1px solid #e5e7eb}.anno{padding:8px;text-align:center;font-size:12px;color:#475569;background:#f8fafc;border-bottom:1px solid #e5e7eb}
+    .time{padding:8px;display:grid;gap:6px;border-bottom:1px solid #e5e7eb}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+    .chart{position:relative;min-height:0}#scatter,#compareA,#compareB,#linechart{min-height:0;height:100%}#compareA,#compareB{display:none}.chart.comparison{display:grid;grid-template-columns:1fr 1fr}
+    .cmp{position:absolute;top:8px;left:8px;z-index:9;display:none;gap:6px}.events{position:absolute;top:8px;right:8px;z-index:9;max-width:300px;display:flex;flex-direction:column;gap:6px}
+    .event{background:rgba(255,255,255,.95);border:1px solid #e5e7eb;border-radius:8px;padding:7px;cursor:pointer}.event h4{font-size:12px;color:#1e40af}.event p{font-size:11px;color:#475569;display:none}.event.open p{display:block}
+    .right{display:grid;grid-template-rows:56% 44%;gap:12px;min-height:0}.trend{padding:8px;display:grid;grid-template-rows:auto auto 1fr;min-height:0}.trend h3{text-align:center;color:#1e40af;font-size:14px}#linechart{min-height:180px}
+    .panel{padding:8px;overflow:auto}.sec{margin-bottom:9px;padding-bottom:8px;border-bottom:1px dashed #e5e7eb}.sec h4{color:#1e40af;font-size:12px;margin-bottom:6px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:12px}input[type=text],select{border:1px solid #cbd5e1;border-radius:6px;padding:5px 7px;font-size:12px}input[type=range]{width:100%}
+    .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{background:#eff6ff;border:1px solid #bfdbfe;border-radius:999px;padding:2px 7px;font-size:11px}.chip button{border:0;background:transparent;cursor:pointer}
+    .trend-empty{height:100%;min-height:160px;background:#fff;border-radius:6px}
+    @media (max-width:1300px){.layout{grid-template-columns:1fr;grid-template-rows:62% 38%}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="head">
+    <div class="title">全球发展轨迹：人均 GDP 与预期寿命（1960-2023）</div>
+    <div class="row">
+      <button class="btn active" id="snapshotBtn" onclick="switchView('snapshot')">年度快照</button>
+      <button class="btn" id="animationBtn" onclick="switchView('animation')">动画演变</button>
+      <button class="btn" id="comparisonBtn" onclick="switchView('comparison')">对比视图</button>
+      <button class="btn" onclick="location.href='documentation.html'">说明文档</button>
+    </div>
+  </div>
+  <div class="desc">本可视化工具旨在展现1960年至2023年间，全球不同收入水平/地区的国家，人均GDP与人均预期寿命的关系如何演变。主要支持关键年份切片、自动播放、对比视图、点击选择（最多5国）、地区/收入/人口筛选、国家组一键筛选、叙事事件、PNG/CSV导出与URL分享。</div>
+  <div class="layout">
+    <div class="left">
+      <div class="year">当前年份：<span id="yearValue">2023</span></div>
+      <div class="anno" id="anno">2023：后疫情时代，全球经济逐步修复。</div>
+      <div class="time">
+        <div class="row">
+          <button class="btn" onclick="setYear(1960)">1960</button><button class="btn" onclick="setYear(1990)">1990</button><button class="btn" onclick="setYear(2000)">2000</button><button class="btn" onclick="setYear(2023)">2023</button>
+          <button class="btn" id="playBtn" onclick="togglePlayback()">播放</button>
+          <label style="font-size:12px">速度</label><select id="speed" onchange="changeSpeed()"><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select>
+          <label style="font-size:12px">颜色</label><select id="colorBy" onchange="renderAll()"><option value="Region">地区</option><option value="IncomeGroup">收入</option></select>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; font-size: 12px">
+          <label>年份选择：</label>
+          <input id="yearSlider" type="range" min="1960" max="2023" value="2023" oninput="setYear(parseInt(this.value,10))" style="flex: 1" />
+          <span id="sliderYear">2023</span>
+        </div>
+      </div>
+      <div class="chart">
+        <div class="cmp" id="cmp"><select id="cmpA"></select><span style="font-size:12px">vs</span><select id="cmpB"></select></div>
+        <div id="scatter"></div><div id="compareA"></div><div id="compareB"></div>
+
+      </div>
+    </div>
+    <div class="right">
+      <div class="trend"><h3>选中国家趋势（双轴）</h3><p style="font-size:11px;color:#64748b;text-align:center;margin:0 0 6px;line-height:1.35">图例：实线为预期寿命（左轴，岁）；虚线为人均 GDP（右轴，对数刻度）；颜色区分国家。</p><div id="linechart"></div></div>
+      <div class="panel">
+        <div class="sec"><h4>国家搜索与选择（最多5）</h4><div class="row"><input id="search" type="text" placeholder="中文/英文国家名" style="flex:1"><button class="btn" onclick="addCountry()">添加</button><button class="btn" onclick="clearSelection()">清空</button></div><div style="font-size:12px;margin-top:5px">已选：<span id="count">0</span></div><div class="chips" id="chips"></div><div class="row" style="margin-top:6px"><button class="btn" onclick="addCountryByName('China')">中国</button><button class="btn" onclick="addCountryByName('United States')">美国</button><button class="btn" onclick="addCountryByName('India')">印度</button><button class="btn" onclick="addCountryByName('Brazil')">巴西</button></div></div>
+        <div class="sec"><h4>高关注国家组</h4><div class="row"><button class="btn" onclick="setGroup('all')">全量</button><button class="btn" onclick="setGroup('g7')">G7</button><button class="btn" onclick="setGroup('brics')">金砖</button><button class="btn" onclick="setGroup('sea')">东南亚新兴</button><button class="btn" onclick="setGroup('ssa')">撒南非代表</button></div></div>
+        <div class="sec"><h4>地区筛选</h4><div id="regionFilters" class="grid"></div></div>
+        <div class="sec"><h4>收入筛选</h4><div id="incomeFilters" class="grid"></div><div class="row"><button class="btn" onclick="onlyIncome('High income')">仅高收入</button><button class="btn" onclick="onlyIncome('Low income')">仅低收入</button><button class="btn" onclick="resetIncome()">重置</button></div></div>
+        <div class="sec"><h4>人口上限（百万）</h4><input id="pop" type="range" min="1" max="1500" step="10" value="1500" oninput="setPop(this.value)"><div style="font-size:12px">当前：<span id="popV">1500</span></div></div>
+        <div class="sec"><h4>导出与分享</h4><div class="row"><button class="btn" onclick="exportPNG()">导出PNG</button><button class="btn" onclick="exportCSV()">导出CSV</button><button class="btn" onclick="shareLink()">复制链接</button><button class="btn" onclick="resetAll()">重置全部</button></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const DATA_URL="data/wdi_clean.csv",YEARS=[1960,1990,2000,2023],REGIONS=["East Asia & Pacific","Europe & Central Asia","Latin America & Caribbean","Middle East & North Africa","North America","South Asia","Sub-Saharan Africa"],INCOMES=["High income","Upper middle income","Middle income","Lower middle income","Low income"];
+const RC={"East Asia & Pacific":"#1f77b4","Europe & Central Asia":"#ff7f0e","Latin America & Caribbean":"#2ca02c","Middle East & North Africa":"#d62728","North America":"#9467bd","South Asia":"#8c564b","Sub-Saharan Africa":"#e377c2"},IC={"High income":"#1f77b4","Upper middle income":"#2ca02c","Middle income":"#ff7f0e","Lower middle income":"#9467bd","Low income":"#d62728"};
+const ann={1960:"1960：战后复苏，欧美高收入高寿命格局明显。",1990:"1990：冷战结束，转型国家出现阶段波动。",2000:"2000：全球化高峰，新兴经济体崛起。",2023:"2023：后疫情修复，发展分化持续。"};
+const groups={g7:["United States","Canada","Japan","United Kingdom","Germany","France","Italy"],brics:["Brazil","Russia","India","China","South Africa"],sea:["Indonesia","Vietnam","Thailand","Philippines","Malaysia","Singapore"],ssa:["Nigeria","Ethiopia","Kenya","Ghana","Tanzania"]};
+const cn={"中国":"China","美国":"United States","印度":"India","巴西":"Brazil","俄罗斯":"Russia","日本":"Japan","德国":"Germany","法国":"France","英国":"United Kingdom","加拿大":"Canada","南非":"South Africa"};
+let all=[],byYear=new Map(),selected=new Set(),state={year:2023,view:"snapshot",playing:false,speed:1,colorBy:"Region",regions:new Set(REGIONS),incomes:new Set(INCOMES),pop:1500,group:"all"},timer=null,scatterView=null,scatterEmbedResult=null,linechartEmbedGen=0,linechartEmbedResult=null;
+function parseCsvLine(line){const out=[];let cur="",q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'){if(q&&line[i+1]==='"'){cur+='"';i++;}else{q=!q}}else if(ch===','&&!q){out.push(cur);cur=""}else{cur+=ch}}out.push(cur);return out}
+function parseCSV(t){const r=t.trim().split(/\r?\n/),h=parseCsvLine(r[0]);return r.slice(1).map(l=>{const c=parseCsvLine(l),o={};h.forEach((k,i)=>o[k]=c[i]);o.Year=+o.Year;o.gdp_per_capita=+o.gdp_per_capita;o.life_expectancy=+o.life_expectancy;o.population=+o.population;return o}).filter(d=>d.Year&&d.gdp_per_capita&&d.life_expectancy&&d.population)}
+function initFilters(){const rf=document.getElementById("regionFilters"),inf=document.getElementById("incomeFilters");rf.innerHTML=REGIONS.map((v,i)=>`<label><input type="checkbox" id="r${i}" checked onchange="syncFilters()">${v}</label>`).join("");inf.innerHTML=INCOMES.map((v,i)=>`<label><input type="checkbox" id="i${i}" checked onchange="syncFilters()">${v}</label>`).join("")}
+function visibleCountriesSet(){return state.group==="all"?null:new Set(groups[state.group]||[])}
+function currentData(year=state.year){const raw=byYear.get(year)||[],g=visibleCountriesSet();return raw.filter(d=>state.regions.has(d.Region)&&state.incomes.has(d.IncomeGroup)&&d.population/1e6<=state.pop&&(!g||g.has(d["Country Name"])))}
+function scaleDomain(data,key){if(!data.length)return [1,10];let mn=Infinity,mx=-Infinity;data.forEach(d=>{if(d[key]<mn)mn=d[key];if(d[key]>mx)mx=d[key]});return [mn,mx]}
+function scatterSpec(data,title){const colorField=state.colorBy,domain=colorField==="Region"?REGIONS:INCOMES,range=domain.map(v=>colorField==="Region"?RC[v]:IC[v]),xdom=scaleDomain(data,"gdp_per_capita"),ydom=scaleDomain(data,"life_expectancy"),sel=Array.from(selected),opacityEnc=sel.length?{"condition":[{"test":"indexof("+JSON.stringify(sel)+", datum['Country Name']) >= 0","value":0.95}],"value":0.22}:{"value":0.9};
+ return {"$schema":"https://vega.github.io/schema/vega-lite/v5.json","width":"container","height":"container","background":"#f7fafc","title":title,"data":{"values":data},"mark":{"type":"circle","stroke":"white","strokeWidth":0.8},"encoding":{"x":{"field":"gdp_per_capita","type":"quantitative","scale":{"type":"log","domain":xdom},"axis":{"title":"人均GDP（当前美元，对数）","gridColor":"#fff"}},"y":{"field":"life_expectancy","type":"quantitative","scale":{"domain":[Math.max(35,ydom[0]-2),Math.min(90,ydom[1]+2)]},"axis":{"title":"预期寿命（岁）","gridColor":"#fff"}},"size":{"field":"population","type":"quantitative","scale":{"type":"sqrt","range":[20,1200]},"legend":{"title":"人口"}},"color":{"field":colorField,"type":"nominal","scale":{"domain":domain,"range":range},"legend":{"title":colorField==="Region"?"地区":"收入分组"}},"opacity":opacityEnc,"tooltip":[{"field":"Country Name","title":"国家"},{"field":"Year","title":"年份"},{"field":"gdp_per_capita","title":"人均GDP","format":"$,.0f"},{"field":"life_expectancy","title":"预期寿命","format":".1f"},{"field":"population","title":"人口","format":",.0f"},{"field":"Region","title":"地区"},{"field":"IncomeGroup","title":"收入分组"},{"field":"gdp_change","title":"1960-2023 GDP倍数","format":".1f"},{"field":"life_change","title":"1960-2023 寿命变化","format":".1f"}]}}}
+function trendSpec(countries){const rows=[];countries.forEach(c=>all.filter(d=>d["Country Name"]===c).forEach(d=>rows.push(d)));return {"$schema":"https://vega.github.io/schema/vega-lite/v5.json","width":"container","height":"container","data":{"values":rows},"resolve":{"scale":{"y":"independent"}},"layer":[{"mark":{"type":"line","point":false},"encoding":{"x":{"field":"Year","type":"quantitative","axis":{"title":"年份"}},"y":{"field":"life_expectancy","type":"quantitative","axis":{"title":"预期寿命（左轴）","titleColor":"#2563eb"}},"color":{"field":"Country Name","type":"nominal","legend":{"title":"国家（颜色）"}}}},{"mark":{"type":"line","strokeDash":[5,4]},"encoding":{"x":{"field":"Year","type":"quantitative"},"y":{"field":"gdp_per_capita","type":"quantitative","scale":{"type":"log"},"axis":{"title":"人均 GDP 对数（右轴）","orient":"right","titleColor":"#d97706"}},"color":{"field":"Country Name","type":"nominal","legend":null}}}]} }
+function withChangeFields(){const m=new Map();all.forEach(d=>{if(!m.has(d["Country Name"]))m.set(d["Country Name"],{});m.get(d["Country Name"])[d.Year]=d});all=all.map(d=>{const b=m.get(d["Country Name"]),y1960=b[1960],y2023=b[2023];return {...d,gdp_change:y1960&&y2023?y2023.gdp_per_capita/Math.max(1,y1960.gdp_per_capita):null,life_change:y1960&&y2023?y2023.life_expectancy-y1960.life_expectancy:null}})}
+function renderScatter(){const d=currentData();if(scatterEmbedResult&&scatterEmbedResult.finalize)scatterEmbedResult.finalize();scatterEmbedResult=null;vegaEmbed("#scatter",scatterSpec(d,""),{actions:false}).then(r=>{scatterEmbedResult=r;scatterView=r.view;scatterView.addEventListener("click",(evt,item)=>{const datum=item&&item.datum;if(!datum)return;const c=datum["Country Name"];if(!c)return;if(selected.has(c))selected.delete(c);else if(selected.size<5)selected.add(c);updateSelection();renderAll()})})}
+function renderComparison(){if(state.view!=="comparison")return;const yA=+document.getElementById("cmpA").value,yB=+document.getElementById("cmpB").value;vegaEmbed("#compareA",scatterSpec(currentData(yA),String(yA)),{actions:false});vegaEmbed("#compareB",scatterSpec(currentData(yB),String(yB)),{actions:false})}
+function renderTrend(){const myGen=++linechartEmbedGen;const el=document.getElementById("linechart");const base=Array.from(selected);if(linechartEmbedResult&&linechartEmbedResult.finalize){linechartEmbedResult.finalize();linechartEmbedResult=null}if(!base.length){el.innerHTML='<div class="trend-empty" aria-hidden="true"></div>';return}el.innerHTML="";vegaEmbed("#linechart",trendSpec(base),{actions:false}).then(res=>{if(myGen!==linechartEmbedGen){if(res&&res.finalize)res.finalize();return}linechartEmbedResult=res}).catch(()=>{if(myGen===linechartEmbedGen)el.innerHTML='<div class="trend-empty"></div>'})}
+function renderAll(){state.colorBy=document.getElementById("colorBy").value;const chartDiv=document.querySelector('.chart');document.getElementById("yearValue").textContent=state.year;document.getElementById("yearSlider").value=state.year;document.getElementById("anno").textContent=ann[state.year]||`${state.year}：全球发展轨迹演进。`;if(state.view==="comparison"){chartDiv.classList.add('comparison');document.getElementById("scatter").style.display="none";document.getElementById("compareA").style.display="block";document.getElementById("compareB").style.display="block";document.getElementById("cmp").style.display="flex";renderComparison()}else{chartDiv.classList.remove('comparison');document.getElementById("scatter").style.display="block";document.getElementById("compareA").style.display="none";document.getElementById("compareB").style.display="none";document.getElementById("cmp").style.display="none";renderScatter()}renderTrend();syncUrl()}
+function setYear(y){state.year=Math.max(1960,Math.min(2023,y));document.getElementById('sliderYear').textContent=state.year;renderAll()}
+function togglePlayback(){if(state.playing){clearInterval(timer);state.playing=false;document.getElementById("playBtn").textContent="播放"}else{state.playing=true;document.getElementById("playBtn").textContent="暂停";timer=setInterval(()=>setYear(state.year>=2023?1960:state.year+1),1000/state.speed)}}
+function changeSpeed(){state.speed=parseFloat(document.getElementById("speed").value)||1;if(state.playing){clearInterval(timer);timer=setInterval(()=>setYear(state.year>=2023?1960:state.year+1),1000/state.speed)}}
+function switchView(v){state.view=v;["snapshot","animation","comparison"].forEach(k=>document.getElementById(k+"Btn").classList.toggle("active",k===v));if(v==="animation"&&!state.playing)togglePlayback();if(v!=="animation"&&state.playing)togglePlayback();renderAll()}
+function syncFilters(){state.regions.clear();state.incomes.clear();REGIONS.forEach((v,i)=>document.getElementById("r"+i).checked&&state.regions.add(v));INCOMES.forEach((v,i)=>document.getElementById("i"+i).checked&&state.incomes.add(v));renderAll()}
+function onlyIncome(v){state.incomes=new Set([v]);INCOMES.forEach((x,i)=>document.getElementById("i"+i).checked=x===v);renderAll()}
+function resetIncome(){state.incomes=new Set(INCOMES);INCOMES.forEach((x,i)=>document.getElementById("i"+i).checked=true);renderAll()}
+function setPop(v){state.pop=+v;document.getElementById("popV").textContent=v;renderAll()}
+function setGroup(g){state.group=g;renderAll()}
+function addCountryByName(n){if(selected.size>=5&&!selected.has(n))return;selected.add(n);updateSelection();renderAll()}
+function addCountry(){const q=document.getElementById("search").value.trim();if(!q)return;const qq=(cn[q]||q).toLowerCase();const c=[...new Set(all.map(d=>d["Country Name"]))].find(x=>x.toLowerCase().includes(qq));if(!c){alert("未找到国家");return}addCountryByName(c);document.getElementById("search").value=""}
+function removeCountry(n){selected.delete(n);updateSelection();renderAll()}
+function clearSelection(){selected.clear();updateSelection();renderAll()}
+function updateSelection(){document.getElementById("count").textContent=selected.size;document.getElementById("chips").innerHTML=[...selected].map(n=>`<span class="chip">${n}<button onclick="removeCountry('${n.replace(/'/g,"\\'")}')">×</button></span>`).join("")}
+function toggleEvent(el,y){document.querySelectorAll(".event").forEach(x=>x.classList.remove("open"));el.classList.add("open");setYear(y);selected.clear();if(y===1990)["Russia","Ukraine","Poland","Hungary"].forEach(c=>selected.add(c));if(y===2008)["United States","United Kingdom","Germany","France","Japan"].forEach(c=>selected.add(c));if(y===2020)["United States","China","India","Brazil","Italy"].forEach(c=>selected.add(c));selected=new Set([...selected].slice(0,5));updateSelection();renderAll()}
+function exportPNG(){if(!scatterView){alert("当前模式无法导出主图PNG，请切换到年度快照");return}scatterView.toCanvas().then(c=>c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=`global-development-${state.year}.png`;a.click();URL.revokeObjectURL(a.href)}))}
+function exportCSV(){const countries=[...selected];if(!countries.length){alert("请先选择国家");return}const rows=all.filter(d=>countries.includes(d["Country Name"])),h=["Country Name","Year","gdp_per_capita","life_expectancy","population","Region","IncomeGroup"];const csv=[h.join(","),...rows.map(r=>h.map(k=>r[k]).join(","))].join("\n");const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8;"}));a.download="selected-countries.csv";a.click();URL.revokeObjectURL(a.href)}
+function syncUrl(){const u=new URL(location.href);u.searchParams.set("year",state.year);u.searchParams.set("view",state.view);u.searchParams.set("colorBy",state.colorBy);u.searchParams.set("pop",state.pop);u.searchParams.set("group",state.group);u.searchParams.set("regions",[...state.regions].join("|"));u.searchParams.set("incomes",[...state.incomes].join("|"));u.searchParams.set("countries",[...selected].join("|"));history.replaceState({}, "", u)}
+function shareLink(){syncUrl();navigator.clipboard.writeText(location.href).then(()=>alert("分享链接已复制")).catch(()=>prompt("复制此链接",location.href))}
+function resetAll(){state={year:2023,view:"snapshot",playing:false,speed:1,colorBy:"Region",regions:new Set(REGIONS),incomes:new Set(INCOMES),pop:1500,group:"all"};clearInterval(timer);document.getElementById("playBtn").textContent="播放";document.getElementById("speed").value="1";document.getElementById("colorBy").value="Region";document.getElementById("pop").value=1500;document.getElementById("popV").textContent=1500;REGIONS.forEach((x,i)=>document.getElementById("r"+i).checked=true);INCOMES.forEach((x,i)=>document.getElementById("i"+i).checked=true);selected.clear();updateSelection();switchView("snapshot");setYear(2023)}
+function hydrateFromUrl(){const u=new URL(location.href);if(u.searchParams.get("year"))state.year=Math.max(1960,Math.min(2023,+u.searchParams.get("year")));state.view=u.searchParams.get("view")||"snapshot";state.colorBy=u.searchParams.get("colorBy")||"Region";state.pop=+(u.searchParams.get("pop")||1500);state.group=u.searchParams.get("group")||"all";const rs=u.searchParams.get("regions"),is=u.searchParams.get("incomes"),cs=u.searchParams.get("countries");if(rs)state.regions=new Set(rs.split("|"));if(is)state.incomes=new Set(is.split("|"));if(cs)selected=new Set(cs.split("|").filter(Boolean).slice(0,5))}
+async function init(){initFilters();const text=await fetch(DATA_URL).then(r=>r.text());all=parseCSV(text);withChangeFields();all.forEach(d=>{if(!byYear.has(d.Year))byYear.set(d.Year,[]);byYear.get(d.Year).push(d)});const years=[...byYear.keys()].sort((a,b)=>a-b);const cmpA=document.getElementById("cmpA"),cmpB=document.getElementById("cmpB");cmpA.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");cmpB.innerHTML=years.map(y=>`<option value="${y}">${y}</option>`).join("");cmpA.value=1960;cmpB.value=2023;cmpA.addEventListener("change",renderComparison);cmpB.addEventListener("change",renderComparison);hydrateFromUrl();document.getElementById("search").addEventListener("keypress",e=>e.key==="Enter"&&addCountry());document.getElementById("speed").value=String(state.speed);document.getElementById("colorBy").value=state.colorBy;document.getElementById("pop").value=state.pop;document.getElementById("popV").textContent=state.pop;REGIONS.forEach((x,i)=>document.getElementById("r"+i).checked=state.regions.has(x));INCOMES.forEach((x,i)=>document.getElementById("i"+i).checked=state.incomes.has(x));updateSelection();switchView(state.view);setYear(state.year)}
+init();
+</script>
+</body>
+</html>

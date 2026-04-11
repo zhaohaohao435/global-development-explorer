@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>项目说明 | Global Development Explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f8f9fa;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid #e8eaed;
+    }
+    h1 {
+      color: #1a73e8;
+      margin: 0;
+      font-size: 1.8em;
+    }
+    h2 {
+      color: #1a73e8;
+      margin-top: 30px;
+      margin-bottom: 15px;
+    }
+    h3 {
+      color: #333;
+      margin-top: 20px;
+      margin-bottom: 10px;
+    }
+    p {
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    ul {
+      line-height: 1.6;
+      margin-bottom: 15px;
+    }
+    li {
+      margin-bottom: 8px;
+    }
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: all 0.3s;
+    }
+    .btn-primary {
+      background-color: #1a73e8;
+      color: white;
+    }
+    .btn-primary:hover {
+      background-color: #1557b0;
+    }
+    .section {
+      margin-bottom: 30px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🌍 Global Development Explorer - 项目说明</h1>
+      <button class="btn btn-primary" onclick="window.location.href='index.html'">返回主页面</button>
+    </div>
+    
+    <div class="section">
+      <h2>研究问题</h2>
+      <p>本可视化工具旨在解答以下核心问题：1960-2023年间，全球不同收入水平/地区的国家，人均GDP与人均预期寿命的关系如何演变？哪些国家实现了「经济-健康」双飞跃？哪些国家陷入了发展瓶颈？</p>
+      <p>通过交互式可视化，用户可以探索全球发展轨迹的演变，分析不同国家和地区的发展模式，以及识别关键历史事件对发展的影响。</p>
+    </div>
+    
+    <div class="section">
+      <h2>设计决策</h2>
+      <h3>可视化编码选择</h3>
+      <ul>
+        <li><strong>散点图</strong>：使用散点图展示人均GDP（X轴，对数刻度）与人均预期寿命（Y轴）的关系，符合经济学可视化惯例，能够清晰展示两个连续变量之间的关系</li>
+        <li><strong>颜色编码</strong>：使用不同颜色表示不同地区，便于区分地理分布；同时支持按收入分组着色，提供多维度视角</li>
+        <li><strong>大小映射</strong>：气泡大小映射人口规模，直观展示国家规模差异</li>
+        <li><strong>双轴趋势图</strong>：右侧趋势图采用双轴设计，同时展示GDP（对数刻度）和预期寿命的变化趋势，便于对比分析</li>
+      </ul>
+      
+      <h3>交互技术选择</h3>
+      <ul>
+        <li><strong>年份滑块</strong>：支持手动拖动切换年份，添加年份标签和实时显示，提升用户体验</li>
+        <li><strong>自动播放</strong>：支持1秒/年的速度动画展示1960-2023年的变化，支持速度调节（0.5x/1x/2x）</li>
+        <li><strong>点击高亮</strong>：点击单个国家气泡，永久高亮该国家，支持多国家对比（最多5个）</li>
+        <li><strong>多维度筛选</strong>：支持按地区、收入分组、人口规模进行筛选，提供精细化的数据探索能力</li>
+        <li><strong>视图切换</strong>：支持年度快照、动画演变和对比视图三种模式，满足不同分析需求</li>
+      </ul>
+      
+      <h3>替代方案考虑</h3>
+      <ul>
+        <li><strong>热力图</strong>：考虑过使用热力图展示时间序列数据，但散点图更适合展示两个连续变量之间的关系</li>
+        <li><strong>地图可视化</strong>：考虑过使用地图展示地理分布，但散点图更能清晰展示GDP与预期寿命的关系</li>
+        <li><strong>单一趋势图</strong>：考虑过使用单一趋势图，但双轴设计更能同时展示两个指标的变化</li>
+      </ul>
+      
+      <h3>选择依据</h3>
+      <p>最终选择基于以下考虑：</p>
+      <ul>
+        <li>散点图能够最直观地展示人均GDP与预期寿命之间的关系</li>
+        <li>颜色和大小编码能够有效传递多维度信息</li>
+        <li>交互功能能够提供沉浸式的数据探索体验</li>
+        <li>响应式设计确保在不同设备上的良好展示效果</li>
+      </ul>
+    </div>
+    
+    <div class="section">
+      <h2>外部资源引用</h2>
+      <h3>数据源</h3>
+      <p>数据来源于世界银行世界发展指标（World Development Indicators），https://databank.worldbank.org/data/download/WDI_CSV.zip，包含以下指标：</p>
+      <ul>
+        <li>GDP per capita (current US$) - 指标代码：NY.GDP.PCAP.CD</li>
+        <li>Life expectancy at birth - 指标代码：SP.DYN.LE00.IN</li>
+        <li>Population, total - 指标代码：SP.POP.TOTL</li>
+      </ul>
+      
+      <h3>技术库引用</h3>
+      <ul>
+        <li><a href="https://vega.github.io/vega/" target="_blank">Vega 5.30.0</a> - 可视化渲染引擎</li>
+        <li><a href="https://vega.github.io/vega-lite/" target="_blank">Vega-Lite 5.21.0</a> - 高级可视化语法</li>
+        <li><a href="https://github.com/vega/vega-embed" target="_blank">Vega-Embed 6.29.0</a> - 嵌入和交互功能</li>
+        <li><a href="https://pandas.pydata.org/" target="_blank">Python Pandas</a> - 数据处理和清洗</li>
+      </ul>
+    </div>
+    
+    <div class="section">
+      <h2>开发流程概述</h2>
+      <h3>开发耗时</h3>
+      <p>开发总耗时约30小时，其中：</p>
+      <ul>
+        <li>第一周：下载并探索数据（选指标、清洗）、搭建基础HTML页面 + Vega-Embed、实现单个交互散点图</li>
+        <li>第二周：添加趋势图 + 时间滑块、实现联动和动态过滤、美化UI（颜色、字体、响应式）</li>
+        <li>第三周：添加tooltip、标注、切换指标、测试交互流畅性、部署到GitHub Pages、写说明文档</li>
+      </ul>
+      
+      <h3>开发过程评述</h3>
+      <p>开发过程中，以下环节耗时最多：</p>
+      <ul>
+        <li><strong>交互功能实现</strong>：特别是点击高亮的联动效果，需要处理复杂的事件监听和数据更新逻辑</li>
+        <li><strong>数据处理</strong>：需要处理大量的历史数据，确保数据的完整性和一致性</li>
+      </ul>
+      
+      <p>开发过程中遇到的主要挑战包括：</p>
+      <ul>
+        <li>确保散点图和趋势图的联动更新</li>
+        <li>优化大数据量下的渲染性能</li>
+        <li>实现流畅的动画效果</li>
+      </ul>
+    </div>
+    
+    <div class="section">
+      <h2>功能说明</h2>
+      <ul>
+        <li><strong>年份控制</strong>：通过年份滑块和快捷按钮切换年份，支持自动播放和速度调节</li>
+        <li><strong>多维度筛选</strong>：支持按地区、收入分组、人口规模进行筛选</li>
+        <li><strong>国家选择</strong>：支持点击高亮，最多同时选择5个国家</li>
+        <li><strong>趋势分析</strong>：右侧双轴趋势图显示选中国家的GDP和预期寿命变化</li>
+        <li><strong>视图切换</strong>：支持年度快照、动画演变和对比视图三种模式</li>
+        <li><strong>导出功能</strong>：支持导出当前视图的PNG图片和选中国家的CSV数据</li>
+        <li><strong>分享功能</strong>：支持生成可分享的URL链接，保存当前筛选状态</li>
+      </ul>
+    </div>
+    
+    <div class="section">
+      <h2>使用指南</h2>
+      <p>1. <strong>年份选择</strong>：通过拖动年份滑块或点击快捷按钮（关键年份1960、1990、2000、2023），可以查看不同年份的各地区或各收入水平的国家的GDP与预期寿命的关系。</p>
+      <p>2. <strong>国家选择</strong>：在散点图上直接点击单个国家气泡进行选择，最多同时选择5个国家。</p>
+      <p>3. <strong>趋势分析</strong>：选中国家后，右侧的双轴趋势图会自动显示这些国家的GDP和预期寿命变化趋势。</p>
+      <p>4. <strong>数据筛选</strong>：使用右侧控制面板的筛选器，可以按地区、收入分组和人口规模进行数据筛选，筛选结果会实时更新在散点图中。</p>
+      <p>5. <strong>视图切换</strong>：点击顶部的视图切换按钮，可以在年度快照、动画演变和对比视图之间切换。</p>
+      <p>6. <strong>导出与分享</strong>：使用右侧控制面板的导出按钮，可以导出图片和数据；使用分享按钮可以生成可分享的链接。</p>
+    </div>
+  </div>
+</body>
+</html>
